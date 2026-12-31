@@ -1,1 +1,12 @@
-utilities-system-monitor.svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+<defs>
+<linearGradient id="a" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#b07bf5"/>
+<stop offset="1" stop-color="#6534c8"/>
+</linearGradient>
+</defs>
+<rect x="4" y="4" width="40" height="40" rx="9.5" fill="url(#a)"/>
+<path d="M10.5 33.5L16.5 26.5L21 30L27 17L31.5 24L37.5 13.5V37H10.5Z" fill="#fff" fill-opacity=".28"/>
+<path d="M10.5 33.5L16.5 26.5L21 30L27 17L31.5 24L37.5 13.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M10.5 37.2h27" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+</svg>

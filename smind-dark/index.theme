@@ -589,7 +589,7 @@ Type=Scalable
 [smind/status/scalable]
 Context=Status
 Size=48
-MinSize=33
+MinSize=29
 MaxSize=512
 Type=Scalable
 
