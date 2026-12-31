@@ -1,0 +1,251 @@
+#!/usr/bin/python3 -I
+"""Browse icon themes: pick a theme and see many of its icons at once.
+
+Each icon is labelled with where it comes from: the theme itself, a theme it
+inherits from, hicolor (the application's own icon), a file named by the
+application, or nowhere. That shows at a glance which icons break the
+theme's style.
+"""
+import os
+import sys
+
+import gi
+gi.require_version("Gtk", "3.0")
+gi.require_version("Gdk", "3.0")
+from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
+
+STANDARD = {
+    "Places": ["folder", "folder-documents", "folder-download", "folder-music", "folder-pictures",
+               "folder-videos", "folder-templates", "folder-publicshare", "user-home", "user-desktop",
+               "user-trash", "user-trash-full", "network-workgroup", "start-here"],
+    "Devices": ["computer", "drive-harddisk", "drive-removable-media", "drive-optical", "media-flash",
+                "input-keyboard", "input-mouse", "printer", "camera-photo", "audio-headphones",
+                "phone", "battery", "network-wired", "network-wireless", "video-display"],
+    "Status": ["battery-full", "battery-good", "battery-low", "battery-caution", "battery-empty",
+               "battery-full-charging", "battery-good-charging", "battery-low-charging",
+               "battery-full-charged", "battery-missing", "network-wireless-signal-excellent",
+               "network-wired-disconnected", "audio-volume-high", "audio-volume-muted",
+               "dialog-information", "dialog-warning", "dialog-error", "mail-unread"],
+    "Actions": ["edit-copy", "edit-cut", "edit-paste", "edit-undo", "edit-find", "document-new",
+                "document-open", "document-save", "list-add", "list-remove", "go-next", "go-previous",
+                "view-refresh", "system-search", "system-shutdown", "application-exit"],
+    "Files": ["text-x-generic", "text-x-script", "application-x-executable", "application-pdf",
+              "image-x-generic", "audio-x-generic", "video-x-generic", "package-x-generic",
+              "x-office-document", "x-office-spreadsheet", "x-office-presentation"],
+}
+SOURCE_COLORS = {
+    "theme": "#5fd068",      # the theme's own directory
+    "inherited": "#e6c34a",  # a theme it inherits from
+    "hicolor": "#ef8a50",    # the application's own icon
+    "file": "#ef5350",       # a file named by the application, no theme can change it
+    "missing": "#9aa3ad",
+}
+
+
+def icon_dirs():
+    dirs = [os.path.join(GLib.get_user_data_dir(), "icons"), os.path.expanduser("~/.icons")]
+    dirs += [os.path.join(d, "icons") for d in GLib.get_system_data_dirs()]
+    return [d for d in dirs if os.path.isdir(d)]
+
+
+def installed_themes():
+    """Names of the themes with icons of their own, not cursor themes."""
+    names = set()
+    for base in icon_dirs():
+        for name in os.listdir(base):
+            index = os.path.join(base, name, "index.theme")
+            if os.path.isfile(index):
+                with open(index, errors="replace") as f:
+                    if "\nDirectories=" in f.read():
+                        names.add(name)
+    return sorted(names, key=str.lower)
+
+
+def theme_dir(name):
+    for base in icon_dirs():
+        path = os.path.join(base, name)
+        if os.path.isdir(path):
+            return os.path.realpath(path)
+    return None
+
+
+class Preview(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Icon theme preview")
+        self.set_default_size(1100, 760)
+        self.size = 48
+        self.theme = Gtk.IconTheme()
+
+        bar = Gtk.Box(spacing=8, margin=8)
+
+        self.themes = Gtk.ComboBoxText()
+        current = Gtk.Settings.get_default().props.gtk_icon_theme_name
+        for i, name in enumerate(installed_themes()):
+            self.themes.append(name, name)
+            if name == current:
+                self.themes.set_active(i)
+        self.themes.connect("changed", lambda *_: self.reload())
+        bar.pack_start(Gtk.Label(label="Theme"), False, False, 0)
+        bar.pack_start(self.themes, False, False, 0)
+
+        self.section = Gtk.ComboBoxText()
+        for name in ["All", "Applications"] + list(STANDARD):
+            self.section.append(name, name)
+        self.section.set_active(0)
+        self.section.connect("changed", lambda *_: self.flow.invalidate_filter())
+        bar.pack_start(self.section, False, False, 0)
+
+        self.search = Gtk.SearchEntry(placeholder_text="Name")
+        self.search.connect("search-changed", lambda *_: self.flow.invalidate_filter())
+        bar.pack_start(self.search, False, False, 0)
+
+        bar.pack_start(Gtk.Label(label="Size"), False, False, 0)
+        scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 16, 128, 1)
+        scale.set_value(self.size)
+        scale.set_size_request(180, -1)
+        for mark in (16, 24, 32, 48, 64, 96, 128):
+            scale.add_mark(mark, Gtk.PositionType.BOTTOM, None)
+        scale.connect("value-changed", self.on_size)
+        bar.pack_start(scale, False, False, 0)
+
+        apply = Gtk.Button(label="Use as system theme")
+        apply.connect("clicked", self.on_apply)
+        bar.pack_end(apply, False, False, 0)
+
+        self.summary = Gtk.Label(xalign=0, margin_start=8, margin_bottom=4)
+        self.summary.set_use_markup(True)
+
+        self.flow = Gtk.FlowBox(homogeneous=True, selection_mode=Gtk.SelectionMode.NONE,
+                                max_children_per_line=40, row_spacing=6, column_spacing=6, margin=8)
+        self.flow.set_filter_func(self.filter)
+        scroll = Gtk.ScrolledWindow()
+        scroll.add(self.flow)
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        box.pack_start(bar, False, False, 0)
+        box.pack_start(self.summary, False, False, 0)
+        box.pack_start(scroll, True, True, 0)
+        self.add(box)
+
+        self.entries = self.collect()
+        self.reload()
+
+    def collect(self):
+        """(section, label, icon names or file) for every icon to show."""
+        entries = []
+        apps = sorted((a for a in Gio.AppInfo.get_all() if a.should_show()),
+                      key=lambda a: a.get_display_name().lower())
+        for app in apps:
+            icon = app.get_icon()
+            if isinstance(icon, Gio.ThemedIcon):
+                entries.append(("Applications", app.get_display_name(), icon.get_names(), None))
+            elif isinstance(icon, Gio.FileIcon):
+                entries.append(("Applications", app.get_display_name(), None, icon.get_file().get_path()))
+            else:
+                entries.append(("Applications", app.get_display_name(), [], None))
+        for section, names in STANDARD.items():
+            for name in names:
+                entries.append((section, name, [name], None))
+        return entries
+
+    def source_of(self, path):
+        if path is None:
+            return "missing"
+        real = os.path.realpath(path)
+        if self.own_dir and real.startswith(self.own_dir + os.sep):
+            return "theme"
+        if "/hicolor/" in real:
+            return "hicolor"
+        return "inherited"
+
+    def reload(self):
+        name = self.themes.get_active_id()
+        self.theme = Gtk.IconTheme()
+        self.theme.set_custom_theme(name)
+        self.own_dir = theme_dir(name)
+        for child in self.flow.get_children():
+            child.destroy()
+
+        counts = dict.fromkeys(SOURCE_COLORS, 0)
+        scale = self.get_scale_factor()
+        for section, label, names, path in self.entries:
+            pixbuf = None
+            if path:
+                source = "file"
+                try:
+                    pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_size(path, self.size * scale, self.size * scale)
+                except GLib.Error:
+                    source = "missing"
+            else:
+                info = self.theme.choose_icon_for_scale(names, self.size, scale, Gtk.IconLookupFlags.FORCE_SIZE) if names else None
+                path = info.get_filename() if info else None
+                source = self.source_of(path)
+                if info:
+                    try:
+                        pixbuf = info.load_icon()
+                    except GLib.Error:
+                        pixbuf = None
+            counts[source] += 1
+            self.flow.add(self.tile(section, label, names, path, source, pixbuf))
+        self.flow.show_all()
+
+        parts = [f'<span foreground="{SOURCE_COLORS[k]}">●</span> {k}: {v}' for k, v in counts.items() if v]
+        self.summary.set_markup("    ".join(parts))
+
+    def tile(self, section, label, names, path, source, pixbuf):
+        image = Gtk.Image()
+        if pixbuf:
+            image.set_from_surface(Gdk.cairo_surface_create_from_pixbuf(pixbuf, self.get_scale_factor(), None))
+        else:
+            image.set_from_icon_name("image-missing", Gtk.IconSize.DIALOG)
+        image.set_size_request(self.size, self.size)
+
+        text = Gtk.Label(label=label, max_width_chars=14, ellipsize=Pango.EllipsizeMode.END)
+        dot = Gtk.Label()
+        dot.set_markup(f'<span foreground="{SOURCE_COLORS[source]}" size="small">● {source}</span>')
+
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2, margin=4)
+        box.pack_start(image, False, False, 0)
+        box.pack_start(text, False, False, 0)
+        box.pack_start(dot, False, False, 0)
+
+        child = Gtk.FlowBoxChild()
+        child.add(box)
+        child.section = section
+        child.key = (label + " " + " ".join(names or [])).lower()
+        child.set_tooltip_text(f"{label}\nnames: {', '.join(names) if names else '-'}\nfile: {path or '-'}")
+        return child
+
+    def filter(self, child):
+        section = self.section.get_active_id()
+        if section != "All" and child.section != section:
+            return False
+        query = self.search.get_text().strip().lower()
+        return not query or query in child.key
+
+    def on_size(self, scale):
+        self.size = int(scale.get_value())
+        # Reload once the slider rests, not at every step
+        if getattr(self, "size_timer", 0):
+            GLib.source_remove(self.size_timer)
+        self.size_timer = GLib.timeout_add(200, self.reload_after_size)
+
+    def reload_after_size(self):
+        self.size_timer = 0
+        self.reload()
+        return GLib.SOURCE_REMOVE
+
+    def on_apply(self, _button):
+        name = self.themes.get_active_id()
+        Gio.Settings.new("org.gnome.desktop.interface").set_string("icon-theme", name)
+
+
+def main():
+    window = Preview()
+    window.connect("destroy", Gtk.main_quit)
+    window.show_all()
+    Gtk.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())
