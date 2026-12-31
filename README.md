@@ -13,6 +13,7 @@ rounded tiles with a white symbol.
 | `show-desktop` | a window over a bar |
 | `xclipboard` | a camera in a selection frame (the Clippy docklet of Plank Reloaded uses this name) |
 | `turbomost`, `turbomost-unread*` | the turbomost tray icon without its tile |
+| `mc6`, `bluerig` | the icons of mc6 and bluerig, at 48, 64, 128 and 256 px |
 
 The new icons are only used at dock sizes (from 29 px for applications, 33 px
 for status icons). At panel and tray sizes the theme keeps Win11-dark's own
