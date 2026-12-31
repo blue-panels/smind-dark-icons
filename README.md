@@ -15,6 +15,7 @@ tiles with a white symbol, in `smind/`.
 | `turbomost`, `turbomost-unread*` | the turbomost tray icon without its tile |
 | `mc6`, `bluerig` | the icons of mc6 and bluerig, at 48, 64, 128 and 256 px |
 | `brg-csharp` | the bluerig icon with a C# hexagon, for bluerig on C# projects |
+| `org.gnome.tweaks`, `gnome-tweaks`, `gnome-tweak-tool` | the GNOME Tweaks icon of the Fluent icon theme |
 
 The new icons are only used at dock sizes (from 29 px for applications, 33 px
 for status icons), where `smind/` comes before Win11-dark's directories. At
@@ -35,5 +36,6 @@ its icon cache. To go back: `gsettings set org.gnome.desktop.interface icon-them
 
 GPL-3.0, see [COPYING](COPYING). Everything outside `smind/` is the Win11
 icon theme by yeyushengfan258, with its Win11-dark variant; in `smind/`,
-`show-desktop` comes from Plank and the turbomost icons from turbomost. All of
+`show-desktop` comes from Plank, the turbomost icons from turbomost and the
+GNOME Tweaks icon from the Fluent icon theme by vinceliuice. All of
 them are under the GPL-3.0 too.
