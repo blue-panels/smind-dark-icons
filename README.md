@@ -1,8 +1,8 @@
 # smind-dark icon theme
 
-A small icon theme on top of [Win11-dark](https://github.com/yeyushengfan258/Win11-icon-theme):
-it inherits every icon from Win11-dark and replaces a few with its own, drawn as
-rounded tiles with a white symbol.
+A complete icon theme made from [Win11-dark](https://github.com/yeyushengfan258/Win11-icon-theme):
+it holds all of Win11-dark's icons, with a few of its own, drawn as rounded
+tiles with a white symbol, in `smind/`.
 
 | Icon names | What it shows |
 | --- | --- |
@@ -17,13 +17,11 @@ rounded tiles with a white symbol.
 | `brg-csharp` | the bluerig icon with a C# hexagon, for bluerig on C# projects |
 
 The new icons are only used at dock sizes (from 29 px for applications, 33 px
-for status icons). At panel and tray sizes the theme keeps Win11-dark's own
-battery icons, and the tray gets the tile-less turbomost icon, so the top panel
-looks as it did.
+for status icons), where `smind/` comes before Win11-dark's directories. At
+panel and tray sizes Win11-dark's own icons are used, and the tray gets the
+tile-less turbomost icon, so the top panel looks as with Win11-dark.
 
 ## Install
-
-Install Win11-dark first, then:
 
 ```sh
 ./install.sh
@@ -35,7 +33,7 @@ its icon cache. To go back: `gsettings set org.gnome.desktop.interface icon-them
 
 ## License
 
-GPL-3.0, see [COPYING](COPYING). The small battery icons under `status/16`,
-`status/22` and `status/24` are copied from the Win11 icon theme by
-yeyushengfan258, `show-desktop` comes from Plank, and the turbomost icons from
-turbomost; all three are under the GPL-3.0 too.
+GPL-3.0, see [COPYING](COPYING). Everything outside `smind/` is the Win11
+icon theme by yeyushengfan258, with its Win11-dark variant; in `smind/`,
+`show-desktop` comes from Plank and the turbomost icons from turbomost. All of
+them are under the GPL-3.0 too.
