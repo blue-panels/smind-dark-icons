@@ -17,7 +17,7 @@ tiles with a white symbol, in `smind/`.
 | `brg-csharp` | the bluerig icon with a C# hexagon, for bluerig on C# projects |
 | `ai.storyteller.gridcraft`, `ai.storyteller.wordcraft` | GridCraft and WordCraft: a sheet with a table on green, a page with a pencil on blue |
 | `input-keyboard`, `preferences-desktop-keyboard`, `org.gnome.Settings-keyboard` | the keyboard of the Yaru icon theme, at every size |
-| `kitty` | a green prompt in a dark terminal with two cat paws reaching up to it, on a cream tile |
+| `kitty` | a green prompt in a dark terminal with two dark brown cat paws reaching up to it, on a brown tile in kitty's colours |
 | `ai.storyteller.photocraft` | PhotoCraft: a dark fox looking at the sun in a picture frame on an orange tile |
 | `org.gnome.tweaks`, `gnome-tweaks`, `gnome-tweak-tool`, `org.gnome.Settings` | the GNOME Tweaks icon of the Fluent icon theme, for GNOME Settings too |
 
