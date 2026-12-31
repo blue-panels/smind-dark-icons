@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f5f7"/><stop offset="1" stop-color="#cfd3d9"/></linearGradient></defs>
+<rect x="2" y="2" width="20" height="20" rx="4.8" fill="url(#a)"/>
+<path d="M5 8.25V7.5A2.5 2.5 0 0 1 7.5 5H8.25a0.75 0.75 0 0 1 0 1.5H7.5A1.0 1.0 0 0 0 6.5 7.5V8.25a0.75 0.75 0 0 1 -1.5 0z" fill="#4b4f57"/>
+<path d="M5 8.25V7.5A2.5 2.5 0 0 1 7.5 5H8.25a0.75 0.75 0 0 1 0 1.5H7.5A1.0 1.0 0 0 0 6.5 7.5V8.25a0.75 0.75 0 0 1 -1.5 0z" fill="#4b4f57" transform="matrix(-1 0 0 1 24 0)"/>
+<path d="M5 8.25V7.5A2.5 2.5 0 0 1 7.5 5H8.25a0.75 0.75 0 0 1 0 1.5H7.5A1.0 1.0 0 0 0 6.5 7.5V8.25a0.75 0.75 0 0 1 -1.5 0z" fill="#4b4f57" transform="matrix(1 0 0 -1 0 24)"/>
+<path d="M5 8.25V7.5A2.5 2.5 0 0 1 7.5 5H8.25a0.75 0.75 0 0 1 0 1.5H7.5A1.0 1.0 0 0 0 6.5 7.5V8.25a0.75 0.75 0 0 1 -1.5 0z" fill="#4b4f57" transform="matrix(-1 0 0 -1 24 24)"/>
+<rect x="9.5" y="7.5" width="5" height="2.5" rx="0.9" fill="#4b4f57"/>
+<rect x="6.5" y="9" width="11" height="7.5" rx="1.6" fill="#4b4f57"/>
+<circle cx="12" cy="12.75" r="2.7" fill="#d4d8dd"/>
+<circle cx="12" cy="12.75" r="1.4" fill="#4b4f57"/>
+</svg>
