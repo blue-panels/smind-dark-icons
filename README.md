@@ -15,7 +15,7 @@ tiles with a white symbol, in `smind/`.
 | `turbomost`, `turbomost-unread*` | the turbomost tray icon without its tile |
 | `mc6`, `bluerig` | the icons of mc6 and bluerig, at 48, 64, 128 and 256 px |
 | `brg-csharp` | the bluerig icon with a C# hexagon, for bluerig on C# projects |
-| `ai.storyteller.photocraft` | PhotoCraft: a fox looking at the sun in a picture frame on an orange tile |
+| `ai.storyteller.photocraft` | PhotoCraft: a dark fox looking at the sun in a picture frame on an orange tile |
 | `org.gnome.tweaks`, `gnome-tweaks`, `gnome-tweak-tool`, `org.gnome.Settings` | the GNOME Tweaks icon of the Fluent icon theme, for GNOME Settings too |
 
 The new icons are only used at dock sizes (from 29 px for applications, 33 px
